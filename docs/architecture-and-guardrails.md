@@ -8,7 +8,7 @@ The architecture is designed around one central product requirement:
 > factual integrity or human control.
 
 The system combines deterministic software, probabilistic language-model
-reasoning, and human judgment. Each is assigned work suited to its strengths.
+reasoning, and human judgement. Each is assigned work suited to its strengths.
 
 The model interprets language. Deterministic components enforce boundaries.
 The human remains accountable for consequential decisions.
@@ -19,7 +19,7 @@ The human remains accountable for consequential decisions.
 |---|---|---|
 | Discover public vacancies | Deterministic retrieval | Reproducible, bounded, and auditable |
 | Validate source and input quality | Deterministic | Poor inputs should not consume model attention |
-| Normalize vacancy data | Deterministic | Creates a consistent downstream contract |
+| Normalise vacancy data | Deterministic | Creates a consistent downstream contract |
 | Reject obvious mismatches | Deterministic | Explicit rules are cheaper and more predictable |
 | Deduplicate vacancies | Deterministic | Prevents repeated evaluation and duplicate recommendations |
 | Interpret vacancy requirements | LLM-assisted | Requires semantic language understanding |
@@ -44,7 +44,7 @@ flowchart TB
     end
 
     subgraph DeterministicCore["Deterministic quality funnel"]
-        M --> N["Normalization"]
+        M --> N["Normalisation"]
         N --> P["Prefilter"]
         P --> D["Deduplication"]
         D --> I["Input and source validation"]
@@ -53,9 +53,9 @@ flowchart TB
     subgraph Evaluation["Staged LLM-assisted evaluation"]
         I --> S1["1. Vacancy inventory"]
         S1 --> C1["Schema and quote checks"]
-        C1 --> S2["2. Requirement normalization"]
+        C1 --> S2["2. Requirement normalisation"]
         S2 --> C2["Traceability and completeness checks"]
-        C2 --> S3["3. Evidence mapping and judgment"]
+        C2 --> S3["3. Evidence mapping and judgement"]
         S3 --> C3["Evidence, factuality,<br/>gap, and verdict checks"]
     end
 
@@ -113,7 +113,7 @@ loss of the core product.
 
 ## Deterministic quality funnel
 
-### Normalization
+### Normalisation
 
 Vacancies from different sources are converted into one canonical structure.
 Later stages reason about consistent fields rather than source-specific
@@ -137,7 +137,7 @@ preventing obviously unsuitable inputs from consuming model calls.
 
 ### Deduplication
 
-Strong vacancy identity, normalized URLs, and content fingerprints are used to
+Strong vacancy identity, normalised URLs, and content fingerprints are used to
 merge duplicates. Similar roles can be flagged as possible duplicates without
 being merged automatically.
 
@@ -153,9 +153,9 @@ The first stage identifies what the vacancy explicitly contains:
 - practical conditions;
 - source-grounded statements.
 
-The objective is coverage, not candidate judgment.
+The objective is coverage, not candidate judgement.
 
-### Stage 2: requirement normalization
+### Stage 2: requirement normalisation
 
 The second stage converts the inventory into structured requirements. Compound
 requirements can be decomposed into components, and importance remains
@@ -181,7 +181,7 @@ rationalizing backward.
 
 Candidate-specific claims must trace to an approved private evidence source.
 The public portfolio does not contain that evidence base. At runtime, stable
-references verify that a cited source exists and is authorized.
+references verify that a cited source exists and is authorised.
 
 Evidence is classified as:
 
@@ -205,7 +205,7 @@ Deterministic controls enforce that:
 - direct and transferable evidence remain distinct;
 - unknown evidence remains unknown;
 - material gaps cannot silently disappear;
-- generated factual text stays inside authorized source claims;
+- generated factual text stays inside authorised source claims;
 - invalid evaluations cannot reach ranking or document generation.
 
 These checks verify traceability and structural consistency. They are not
@@ -218,13 +218,13 @@ its supporting evidence. The product decision was to reduce model freedom
 rather than add more prompt instructions.
 
 The production generation path now uses deterministic slot planning,
-authorized source text, explicit role and evidence ownership, gap-preservation
+authorised source text, explicit role and evidence ownership, gap-preservation
 checks, deterministic document assembly, and mandatory human review.
 
 The motivation and CV can remain vacancy-specific without allowing the model
 to invent or expand career facts.
 
-## Failure behavior
+## Failure behaviour
 
 ### Fail closed
 
@@ -247,7 +247,7 @@ to improve the verdict.
 
 ### Graceful degradation
 
-| Failure | Product behavior |
+| Failure | Product behaviour |
 |---|---|
 | One primary source fails | Continue with other sources |
 | Secondary discovery fails | Continue with primary discovery |
@@ -257,7 +257,7 @@ to improve the verdict.
 | Model support is unsafe but recoverable | Remove support and require review |
 | Cached evaluation is stale after relevant preference changes | Recompute |
 | Transient delivery failure | Retry within bounded limits |
-| Permanent delivery failure | Preserve artifacts and record failure |
+| Permanent delivery failure | Preserve artefacts and record failure |
 | Digest is already delivered | Block duplicate delivery |
 | A previous daily run is active | Skip the overlapping run |
 
@@ -272,7 +272,7 @@ more than three opportunities and never pads the shortlist.
 
 ## Human approval boundary
 
-The product may discover, analyze, recommend, explain, prepare drafts, and
+The product may discover, analyse, recommend, explain, prepare drafts, and
 deliver a digest.
 
 The product may not submit an application, contact an employer or recruiter,
@@ -288,13 +288,13 @@ outcome success.
 
 ## Privacy boundary
 
-The production product contains private inputs and runtime artifacts that are
+The production product contains private inputs and runtime artefacts that are
 intentionally absent from this public case. The portfolio does not include:
 
 - the personal evidence base or candidate profile;
 - private preferences;
 - generated application documents;
-- private employer judgments;
+- private employer judgements;
 - model prompts;
 - email configuration;
 - logs, caches, or runtime identifiers;
