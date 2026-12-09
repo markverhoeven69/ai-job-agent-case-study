@@ -141,3 +141,5 @@ unsupported-claim rate, time to a confident decision and editing effort. See
 intentionally excluded. Examples are generic or synthetic.
 
 Part of the [portfolio of Mark Verhoeven](https://github.com/markverhoeven69).
+
+[← Previous: 01 Data Platform Strategy & Adoption](https://github.com/markverhoeven69/data-platform-strategy) · [Portfolio overview](https://github.com/markverhoeven69/markverhoeven69) · [Next: 03 AI-first B2B SaaS Product Strategy →](https://github.com/markverhoeven69/ai-first-product-strategy-case)
