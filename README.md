@@ -1,243 +1,143 @@
 # AI Job Agent
 
-## An AI Product Management case study
+### Human-in-the-loop decision support, built and operated end to end
 
-> I built and deployed a human-in-the-loop AI product for my own job search,
-> applying the same product discipline I would use for a production AI product.
+**Portfolio case:** 02 of 5
+**Case type:** Independent product development
+**My role:** Product owner, designer and builder (sole developer and sole user)
+**Status:** In weekday use from early September 2026; **paused since 13 November 2026**. Source code stays private.
 
-This is not a job-search bot. It is an AI-native decision-support product
-designed around **trust, evidence quality, explicit uncertainty, and human
-control**.
+---
 
-## Executive summary
+## 1. Executive summary
 
-Finding strong senior Product and AI opportunities is not primarily a search
-problem. It is a decision-quality problem.
+| | |
+|---|---|
+| **Challenge** | For a senior candidate, job search is a **decision-quality problem**, not a search problem. Alerts optimise for volume; the scarce resource is attention. |
+| **My contribution** | I defined the thesis, designed the evaluation contract and guardrails, built the system with AI-assisted development, operated it and labelled its output. |
+| **Key decisions** | At most **three** recommendations per weekday; AI interprets and maps evidence, while **deterministic rules** own eligibility, ranking and factual claims; the system never decides and cannot apply. |
+| **Rationale** | Precision matters more than coverage, and a probabilistic model must not be able to overstate experience or take external action. |
+| **Demonstrated value** | A working product in real use: at least one real application was based on its output, and a controlled review rated 2 of 3 shortlisted roles worth applying for. |
+| **Evidence status** | Built and observed by its only user. Small samples; no independent validation. Paused after a cost incident, with a documented recovery plan. |
 
-The product discovers public vacancies, filters obvious mismatches, evaluates
-promising opportunities against an approved evidence base, ranks the strongest
-options, and prepares tailored application drafts. It delivers no more than
-three weekday recommendations for human review.
+## 2. Context and my role
 
-The product automates research and preparation. It does not make the final
-decision and cannot submit an application.
+An independent product for my own job search, run with the discipline I would
+apply to a production AI product. Because it served one user, it shows product
+practice, not market adoption.
 
-## The problem
+## 3. Business problem and desired outcomes
 
-Traditional job alerts optimize for activity: more vacancies, more keyword
-matches, and more notifications. For a senior candidate, that often creates
-more work rather than better decisions.
+Job alerts create work rather than better decisions. The hard questions are
+whether an opportunity is genuinely worth pursuing, whether the fit is
+credible and evidenced, which gaps remain, and how to position experience
+without overstating it.
 
-The difficult questions are:
+**Desired outcomes:** fewer, better-evidenced recommendations; faster confident
+decisions; application drafts that need little editing and never overstate
+experience.
 
-- Is this opportunity genuinely worth pursuing?
-- What does the role actually require?
-- Is the candidate a credible fit?
-- Which claims are supported by evidence?
-- Which gaps or uncertainties remain?
-- How can relevant experience be positioned without overstating it?
+## 4. Users and stakeholders
 
-The scarce resource is not access to vacancies. It is **human attention**.
+| Group | Role |
+|---|---|
+| **Candidate (me)** | Only user: reviews, decides APPLY / MAYBE / SKIP, edits and submits |
+| **Employers and recruiters** | Indirect: receive only human-reviewed, human-submitted applications; never contacted by the system |
 
-## Product thesis
+## 5. Strategic options and trade-offs
 
-The product optimizes for:
+| Decision | Chosen | Instead of | Why |
+|---|---|---|---|
+| What to optimise | Opportunity quality × candidate fit × evidence strength | Keyword match or volume | An attractive role can be a weak fit, and the reverse |
+| Output size | **0–3 per weekday; three is a maximum, not a quota** | A full list | Protects attention; silence is a valid output |
+| Where AI is used | Interpreting requirements and mapping them to evidence | AI owning eligibility, ranking or claims | Deterministic rules are safer where precision matters |
+| Application drafts | Deterministic assembly from approved evidence | Free model rewriting | A model rewrite once made a claim broader than its evidence |
 
-> **Opportunity quality × candidate fit × evidence strength**
-
-These dimensions are evaluated separately before a recommendation is made. An
-attractive opportunity can still be a weak fit. A strong fit can still be an
-unattractive opportunity. Missing evidence is treated as unknown, not as
-assumed capability.
-
-## Why a maximum of three?
-
-The weekday digest can contain zero, one, two, or three opportunities. Three is
-a maximum, not a quota.
-
-This constraint protects review time, prevents weak recommendations from being
-added to fill space, forces prioritization, and keeps the feedback loop
-manageable. **Silence is a valid output when nothing meets the quality bar.**
-
-## Product principles
-
-1. Human attention is the scarce resource.
-2. Evidence comes before judgment.
-3. Opportunity quality and candidate fit are different questions.
-4. Facts, inferences, gaps, and unknowns remain distinct.
-5. Deterministic guardrails surround probabilistic model behavior.
-6. Invalid evaluations fail closed.
-7. Human approval is an architectural boundary, not a disclaimer.
-8. Production feedback should diagnose the failing layer before changing the
-   model.
-
-## How it works
+## 6. Product architecture
 
 ```mermaid
 flowchart LR
-    A["Primary discovery<br/>Known public vacancy sources"]
-    B["Secondary discovery<br/>Bounded public search"]
+    A["Discovery<br/>public sources + bounded search"] --> N["Normalise · prefilter<br/>· deduplicate"]
+    N --> L["Staged evaluation<br/>inventory · requirements · evidence"]
+    L --> V{"Validate evidence,<br/>gaps and verdict"}
+    V -->|"invalid"| F["Fail closed"]
+    V -->|"valid"| R["Deterministic ranking<br/>max 3 · no padding"]
+    R --> G["Application drafts<br/>from approved evidence"]
+    G --> H["Human decides,<br/>edits and submits"]
 
-    B -. "failure does not stop primary discovery" .-> A
-    A --> M["Merge"]
-    B --> M
-
-    M --> N["Normalize"]
-    N --> P["Prefilter"]
-    P --> D["Deduplicate"]
-
-    D --> L1["Stage 1<br/>Vacancy inventory"]
-    L1 --> V1["Validate"]
-    V1 --> L2["Stage 2<br/>Requirement normalization"]
-    L2 --> V2["Validate"]
-    V2 --> L3["Stage 3<br/>Evidence-grounded evaluation"]
-    L3 --> V3["Validate evidence,<br/>gaps, and verdict"]
-
-    V3 -->|"valid"| R["Deterministic ranking"]
-    V3 -->|"invalid"| F["Fail closed"]
-
-    R --> C["Maximum 3<br/>No padding"]
-    C --> G["Application preparation"]
-    G --> E["Weekday digest"]
-    E --> H["Human decision<br/>APPLY / MAYBE / SKIP"]
-    H --> S["Human review, editing,<br/>and submission"]
-
-    classDef deterministic fill:#dbeafe,stroke:#2563eb,color:#111827;
-    classDef llm fill:#fef3c7,stroke:#d97706,color:#111827;
-    classDef human fill:#dcfce7,stroke:#16a34a,color:#111827;
-    classDef failure fill:#fee2e2,stroke:#dc2626,color:#111827;
-
-    class A,B,M,N,P,D,V1,V2,V3,R,C,G,E deterministic;
-    class L1,L2,L3 llm;
-    class H,S human;
-    class F failure;
+    classDef det fill:#10283B,stroke:#10283B,color:#FFFFFF;
+    classDef llm fill:#83CFD2,stroke:#10283B,color:#10283B;
+    classDef human fill:#FFFFFF,stroke:#10283B,color:#10283B,stroke-width:2px;
+    classDef fail fill:#FFFFFF,stroke:#10283B,color:#10283B,stroke-dasharray:4 3;
+    class A,N,V,R,G det;
+    class L llm;
+    class H human;
+    class F fail;
 ```
 
-- **Blue — deterministic:** discovery controls, normalization, filtering,
-  validation, ranking, document assembly, and delivery.
-- **Yellow — LLM-assisted:** vacancy interpretation, requirement decomposition,
-  and evidence mapping.
-- **Green — human-controlled:** final judgment, editing, and submission.
+Navy: deterministic · turquoise: language-model-assisted · white: human · dashed: fail closed.
+**Search discovers opportunities; it does not decide which ones are good.** See
+[architecture and guardrails](docs/architecture-and-guardrails.md).
 
-**Search discovers opportunities. It does not decide which opportunities are
-good.**
+## 7. Data & AI considerations
 
-## Where AI is used — and where it is not
+- **Staged evaluation:** each stage's output is validated before the next.
+- **Facts, inferences, gaps and unknowns stay distinct.** Missing evidence is
+  unknown, never assumed capability.
+- **Four evaluation levels:** software reliability, deterministic validation,
+  AI evaluation (golden sets, discovery recall) and human production feedback.
+  Automated tests protect behaviour; they are not evidence of AI accuracy.
 
-AI handles semantic work that benefits from language understanding:
+## 8. Governance and risks
 
-- interpreting what a vacancy actually requires;
-- separating compound requirements into meaningful components;
-- mapping requirements to approved evidence;
-- identifying supported, partially supported, unsupported, and unknown areas;
-- producing an explainable assessment.
+- Candidate facts must trace to approved evidence; transferable experience
+  cannot silently become direct experience.
+- Invalid model output cannot reach ranking or drafting.
+- The system cannot apply, contact employers or turn feedback into policy
+  without evaluation.
+- **Privacy:** the evidence base, prompts, generated documents, logs and code
+  are private and absent from this case.
 
-AI does not own source eligibility, input-quality checks, evidence validity,
-factuality rules, ranking limits, the maximum-three constraint, or application
-submission.
+## 9. Roadmap and success metrics
 
-The factual content of application drafts is assembled from authorized
-evidence through deterministic generation. This followed an observed failure
-where model rewriting made a claim broader than its supporting evidence.
+**Operational learning.** After an email-delivery failure, the scheduler's
+retry logic re-ran the full evaluation pipeline instead of only the delivery
+step, multiplying paid model calls within days. This was **unintended repeated
+pipeline execution**, not duplicate delivery: duplicate-delivery protection
+stops the same digest being sent twice, but nothing limited how often the
+pipeline itself could be re-executed. I paused the product, revoked access to
+external services and documented a reactivation checklist.
+*A retry policy is a product and cost decision: failure paths need the same
+limits as the happy path.*
 
-## Evaluation approach
+**Next, if reactivated:** fix that failure mode first, then measure human
+Precision@3, recall of independently identified strong roles, the
+unsupported-claim rate, time to a confident decision and editing effort. See
+[evaluation and learnings](docs/evaluation-and-learnings.md).
 
-Quality is evaluated at four different levels:
+## 10. Evidence and validation status
 
-| Level | What it measures |
+| Level | What it covers |
 |---|---|
-| **Software reliability** | Schemas, orchestration, caching, failure handling, ranking, and delivery |
-| **Deterministic validation** | Evidence traceability, factuality, gap preservation, input quality, and duplicate protection |
-| **AI/product evaluation** | Requirement coverage, evidence mapping, verdict quality, and discovery recall |
-| **Human production feedback** | Whether recommendations deserve attention and whether documents reduce preparation work |
+| **Built** | Public vacancy discovery; input-quality gates; staged, evidence-grounded evaluation; deterministic validation and ranking; 0–3 weekday recommendations; application drafts; duplicate-safe delivery; human approval before any external action |
+| **Built, not yet validated** | A later discovery iteration using structured job-alert intake |
+| **Automated regression** | Software behaviour only (schemas, fail-closed validation, gap preservation, duplicate-delivery protection). Latest retained full run: 741 passed, 0 failed; it predates later tests, so not every current test function has a recorded passing run. Not evidence of AI accuracy |
+| **Observed in single-user operation** | Weekday runs from early September 2026 until the pause. Discovery benchmark recall from 0/5 to 2/5. At least one real application was based on system output |
+| **Self-evaluation** | One controlled shortlist: 2 APPLY, 1 MAYBE (n=3). In five digests in September 2026, I labelled 13 recommendations: 6 APPLY, 5 MAYBE, 1 APPLY-or-MAYBE, 1 SKIP. Labelled by the only user; not independent validation, and too few to establish precision |
+| **Not validated** | AI product performance: stable precision, market-wide recall, time saved, interview or hiring impact, use by anyone else |
 
-Automated tests protect system behavior. They are not treated as evidence of
-AI accuracy.
-
-A controlled human review of one three-opportunity shortlist produced two
-APPLY decisions and one MAYBE decision. This was an encouraging `n=3` signal,
-not statistically proven performance.
-
-## Guardrails
-
-- Candidate facts must trace to approved evidence.
-- Unknown evidence cannot become positive evidence.
-- Transferable experience cannot silently become direct experience.
-- Material gaps remain visible.
-- Invalid model output cannot reach ranking or document generation.
-- Recovery may remove support or lower confidence, but cannot add capability.
-- Search snippets and search rank do not become decision evidence.
-- Application drafts always require human review.
-- The system has no autonomous application capability.
-
-Read more in [Architecture and guardrails](docs/architecture-and-guardrails.md).
-
-## From prototype to production
-
-The product evolved through deliberately constrained milestones:
-
-1. Define the product thesis, decision contract, and quality measures.
-2. Validate one evidence-grounded vacancy evaluation.
-3. Split evaluation into staged, testable steps.
-4. Remove model creativity from the factual document path.
-5. Add deterministic discovery, filtering, and deduplication.
-6. Add ranking with a hard maximum of three.
-7. Add weekday delivery and operational safeguards.
-8. Use production feedback to harden input quality and failure handling.
-9. Evaluate broader discovery in shadow mode before enabling it in production.
-10. Add preference-aware cache invalidation after observing a stale decision.
-
-The progression was not "add more AI." It was **increase useful automation
-without weakening trust**.
-
-## Current production status
-
-### Implemented
-
-- dual-channel public vacancy discovery;
-- deterministic input-quality gates;
-- staged, evidence-grounded evaluation;
-- deterministic validation and ranking;
-- zero-to-three weekday recommendations;
-- tailored application preparation;
-- duplicate-safe delivery;
-- explicit human approval before any external action.
-
-### Validated / observed
-
-The product is currently running in production. Weekday recommendations are
-being delivered for human review, and at least one real application based on
-the system output has been submitted by the human user.
-
-Structured production feedback is now being accumulated before further
-optimization. This demonstrates real use, not interview or hiring success.
-
-### Next
-
-The next phase is to review APPLY / MAYBE / SKIP outcomes and document-edit
-quality before making further ranking or evaluation changes.
-
-## Key product learnings
+## 11. Key learnings and next steps
 
 - Better prompts do not replace good product architecture.
 - Diagnose the failing layer before retuning the model.
-- Deterministic generation can outperform model creativity when factual
-  precision matters.
-- Cache invalidation can be a product-consistency issue, not only an
-  engineering issue.
-- Production conditions reveal requirements that offline evaluation misses.
-- Small samples should trigger investigation, not premature optimization.
-- Human-in-the-loop is a product architecture choice, not a disclaimer.
+- Deterministic generation can beat model creativity when facts matter.
+- Production reveals requirements offline evaluation misses, including cost
+  behaviour in failure modes.
+- Human-in-the-loop is an architecture choice, not a disclaimer.
 
-## What I am measuring next
+---
 
-- human Precision@3;
-- recall of independently identified high-quality opportunities;
-- unsupported factual claim rate;
-- time from recommendation to confident human decision;
-- document-edit effort before submission;
-- application and interview outcomes once the sample is large enough to
-  interpret responsibly.
+**Privacy:** private inputs, runtime artefacts and source code are
+intentionally excluded. Examples are generic or synthetic.
 
-See [Evaluation and learnings](docs/evaluation-and-learnings.md) for the
-detailed measurement approach and current limitations.
+Part of the [portfolio of Mark Verhoeven](https://github.com/markverhoeven69).

@@ -9,8 +9,8 @@ This product separates four questions:
 
 1. Does the software behave reliably?
 2. Do deterministic guardrails enforce the product contract?
-3. Does the AI make useful, evidence-grounded judgments?
-4. Do those judgments improve real human decisions and preparation work?
+3. Does the AI make useful, evidence-grounded judgements?
+4. Do those judgements improve real human decisions and preparation work?
 
 Each requires different evidence.
 
@@ -18,16 +18,16 @@ Each requires different evidence.
 |---|---|---|
 | **Software reliability** | Does the system execute correctly and safely? | Automated tests, schemas, retries, idempotency |
 | **Deterministic validation** | Are hard rules and factual boundaries enforced? | Invariant tests, evidence checks, failure cases |
-| **AI/product evaluation** | Are semantic judgments useful and grounded? | Golden cases, requirement coverage, evidence mapping, human comparison |
+| **AI/product evaluation** | Are semantic judgements useful and grounded? | Golden cases, requirement coverage, evidence mapping, human comparison |
 | **Human production feedback** | Does the product deserve attention and reduce work? | APPLY / MAYBE / SKIP decisions, edit quality, review time, outcomes |
 
 No single metric substitutes for the others.
 
 ## 1. Software reliability
 
-The automated suite covers normalization, source retrieval, deduplication,
+The automated suite covers normalisation, source retrieval, deduplication,
 input quality, staged schemas, evidence traceability, factuality, conservative
-recovery, ranking, maximum-three behavior, application preparation, delivery,
+recovery, ranking, maximum-three behaviour, application preparation, delivery,
 duplicate protection, scheduling, and failure handling.
 
 The current implementation contains **874 statically identifiable test
@@ -36,14 +36,15 @@ failed**; that run predates later changes that added more tests.
 
 The distinction matters:
 
-- 874 is the current static test-function count;
+- 874 is the current static test-function count, **not** a count of passing
+  tests: no retained run covers all 874;
 - 741 passed is the latest retained full-regression result;
-- neither number measures AI accuracy.
+- neither number measures AI accuracy or recommendation quality.
 
 ## 2. Deterministic validation
 
 Deterministic validation protects boundaries that should not depend on model
-judgment.
+judgement.
 
 ### Input quality
 
@@ -79,7 +80,7 @@ REVIEW string from an invalid response has no authority.
 
 Successful delivery is terminal for a run, duplicate sends are blocked,
 overlapping runs are skipped, only transient delivery errors are retried, and
-generated artifacts survive a delivery failure.
+generated artefacts survive a delivery failure.
 
 ## 3. AI/product evaluation
 
@@ -99,7 +100,7 @@ unqualified "AI accuracy" score.
 
 ### Deterministic discovery cases
 
-A separate golden set evaluates normalization, duplicate behavior,
+A separate golden set evaluates normalisation, duplicate behaviour,
 deterministic prefilter decisions, reason codes, and false-negative
 protection. These labels are not evaluator verdicts.
 
@@ -137,13 +138,17 @@ deserves attention:
 - **MAYBE** — potentially valuable but requires human resolution;
 - **SKIP** — not worth pursuing.
 
-The product is currently running in production, weekday recommendations are
-being delivered, and at least one real application based on system output has
-been submitted by the human user.
+The product ran in weekday use from early September 2026 until it was
+deliberately paused on 13 November 2026. During that period, at least one real
+application based on system output was submitted by the human user.
 
-Production recommendation feedback is being collected. Ranking and evaluation
-changes will wait until recommendation outcomes and document-edit evidence
-have been reviewed.
+In five weekday digests in September 2026, I labelled 13 recommendations:
+6 APPLY, 5 MAYBE, 1 APPLY-or-MAYBE and 1 SKIP. This is self-evaluation by the
+product's only user, not independent validation. The sample is too small to
+establish precision, and the product was not retuned on it.
+
+Ranking and evaluation changes wait until more outcomes and document-edit
+evidence have been reviewed.
 
 These observations establish real use. They do not establish interview or
 hiring impact.
@@ -190,7 +195,9 @@ problem.
 **Change:** A secondary query-first channel was developed behind a bounded
 interface, evaluated in shadow mode, hardened against low-quality result
 pages, and then enabled in production. Search proposes sources; it does not
-determine fit or ranking.
+determine fit or ranking. A later iteration replaced broad web search with
+structured job-alert intake; that iteration was built but not yet validated
+before the pause.
 
 **Learning:** Product architecture should separate discovery recall from
 recommendation precision.
@@ -217,23 +224,41 @@ transient network failure in the scheduled operating environment.
 **Diagnosis:** Offline functional success had not represented production
 conditions.
 
-**Change:** The product added bounded retries, weekday catch-up behavior,
+**Change:** The product added bounded retries, weekday catch-up behaviour,
 daily idempotency, duplicate protection, and preservation of generated
-artifacts after delivery failure.
+artefacts after delivery failure.
 
 **Learning:** Production conditions reveal requirements that offline
 evaluation misses.
 
-## 6. Small positive samples created pressure to optimize too early
+## 5b. A retry policy re-executed the whole pipeline
+
+**Observation:** After an email-delivery failure, the scheduler's retry logic
+re-ran the full evaluation pipeline instead of only the delivery step,
+multiplying paid model calls within days.
+
+**Diagnosis:** Two different safeguards had been conflated. Duplicate-delivery
+protection stops the same digest being *sent* twice; it does not limit how
+often the pipeline is *executed*. The incident was unintended repeated pipeline
+execution, not duplicate delivery.
+
+**Change:** The product was paused on 13 November 2026, access to external
+services was revoked, and a reactivation checklist was documented. Fixing this
+failure mode is the first condition for reactivation.
+
+**Learning:** A retry policy is a product and cost decision; failure paths need
+the same limits as the happy path.
+
+## 6. Small positive samples created pressure to optimise too early
 
 **Observation:** Small controlled shortlists produced encouraging human
-judgments.
+judgements.
 
 **Response:** Results were recorded with their sample sizes, but ranking and
 evaluation policy were not tuned to individual cases.
 
 **Learning:** Small samples should trigger investigation, not premature
-optimization.
+optimisation.
 
 ## Why human-in-the-loop matters
 
@@ -254,7 +279,7 @@ The current evidence does not establish:
 - high recall across the full opportunity market;
 - consistent time savings across applications;
 - interview-rate or hiring-outcome improvement;
-- generalization to other candidates;
+- generalisation to other candidates;
 - the quality of every generated document;
 - causal impact from the first submitted application;
 - that automated tests predict human recommendation quality.
@@ -291,7 +316,7 @@ submission-ready compared with the previous manual workflow.
 
 Only after sufficient volume, examine submission, employer response, and
 interview progression by system verdict and confidence. These lagging outcomes
-should not be optimized before recommendation quality and factual safety are
+should not be optimised before recommendation quality and factual safety are
 stable.
 
 ## Measurement discipline
