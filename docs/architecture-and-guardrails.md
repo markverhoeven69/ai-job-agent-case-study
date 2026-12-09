@@ -82,7 +82,9 @@ flowchart TB
 
 ## Discovery
 
-The production system uses two complementary discovery channels.
+At the time of writing, the system used two complementary discovery channels.
+A later iteration replaced broad web search with structured job-alert intake.
+The product has been paused since 13 November 2026.
 
 ### Primary channel
 

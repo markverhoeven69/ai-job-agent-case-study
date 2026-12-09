@@ -190,32 +190,38 @@ The product evolved through deliberately constrained milestones:
 The progression was not "add more AI." It was **increase useful automation
 without weakening trust**.
 
-## Current production status
+## Status and evidence
 
-### Implemented
+**Paused since 13 November 2026.** The product ran unattended on weekdays from
+early September 2026 (the first documented unattended run was on 4 September
+2026) and delivered recommendations for human review. I paused it deliberately
+after an operational failure (see *Operational learning* below). The pause is
+not necessarily permanent: the product can be reactivated once that failure
+mode is fixed.
 
-- dual-channel public vacancy discovery;
-- deterministic input-quality gates;
-- staged, evidence-grounded evaluation;
-- deterministic validation and ranking;
-- zero-to-three weekday recommendations;
-- tailored application preparation;
-- duplicate-safe delivery;
-- explicit human approval before any external action.
+| Level | What it covers |
+|---|---|
+| **Built** | Dual-channel public vacancy discovery; deterministic input-quality gates; staged, evidence-grounded evaluation; deterministic validation and ranking; zero-to-three weekday recommendations; tailored application preparation; duplicate-safe delivery; explicit human approval before any external action |
+| **Built, not yet validated** | A later discovery iteration that replaced broad web search with structured job-alert intake |
+| **Verified by automated tests** | Software behaviour: schemas, fail-closed validation, gap preservation, duplicate protection. These tests protect behaviour; they are not evidence of AI accuracy |
+| **Observed in use** | One controlled shortlist: 2 APPLY, 1 MAYBE (n=3). Discovery benchmark recall improved from 0/5 to 2/5. In five weekday digests in September 2026, I labelled 13 recommendations: 6 APPLY, 5 MAYBE, 1 APPLY-or-MAYBE, 1 SKIP. At least one real application was based on system output |
+| **Not validated** | Stable recommendation precision, market-wide recall, time saved, interview or hiring impact, use by anyone other than me |
+| **Next** | Fix the failure mode before reactivating, then resume the measurement plan below |
 
-### Validated / observed
+The 13 labels are **self-evaluation by the product's only user**. They are not
+independent validation and they are too few to establish precision. They show
+that most recommendations were judged worth considering, nothing more.
 
-The product is currently running in production. Weekday recommendations are
-being delivered for human review, and at least one real application based on
-the system output has been submitted by the human user.
+### Operational learning
 
-Structured production feedback is now being accumulated before further
-optimization. This demonstrates real use, not interview or hiring success.
+After an email-delivery failure, the scheduler's retry logic re-ran the full
+evaluation pipeline instead of retrying only the delivery step. Within a few
+days this multiplied paid model calls. I stopped the scheduler, revoked access
+to external services and documented a reactivation checklist.
 
-### Next
-
-The next phase is to review APPLY / MAYBE / SKIP outcomes and document-edit
-quality before making further ranking or evaluation changes.
+**Lesson:** a retry policy is a product and cost decision, not only an
+engineering detail. A failed delivery should retry the delivery, not redo the
+decision work, and spending limits must hold in failure modes too.
 
 ## Key product learnings
 
@@ -227,6 +233,7 @@ quality before making further ranking or evaluation changes.
   engineering issue.
 - Production conditions reveal requirements that offline evaluation misses.
 - Small samples should trigger investigation, not premature optimization.
+- Failure paths need the same cost and safety limits as the happy path.
 - Human-in-the-loop is a product architecture choice, not a disclaimer.
 
 ## What I am measuring next

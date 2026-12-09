@@ -137,13 +137,17 @@ deserves attention:
 - **MAYBE** — potentially valuable but requires human resolution;
 - **SKIP** — not worth pursuing.
 
-The product is currently running in production, weekday recommendations are
-being delivered, and at least one real application based on system output has
-been submitted by the human user.
+The product ran in weekday use from early September 2026 until it was
+deliberately paused on 13 November 2026. During that period, at least one real
+application based on system output was submitted by the human user.
 
-Production recommendation feedback is being collected. Ranking and evaluation
-changes will wait until recommendation outcomes and document-edit evidence
-have been reviewed.
+In five weekday digests in September 2026, I labelled 13 recommendations:
+6 APPLY, 5 MAYBE, 1 APPLY-or-MAYBE and 1 SKIP. This is self-evaluation by the
+product's only user, not independent validation. The sample is too small to
+establish precision, and the product was not retuned on it.
+
+Ranking and evaluation changes wait until more outcomes and document-edit
+evidence have been reviewed.
 
 These observations establish real use. They do not establish interview or
 hiring impact.
@@ -190,7 +194,9 @@ problem.
 **Change:** A secondary query-first channel was developed behind a bounded
 interface, evaluated in shadow mode, hardened against low-quality result
 pages, and then enabled in production. Search proposes sources; it does not
-determine fit or ranking.
+determine fit or ranking. A later iteration replaced broad web search with
+structured job-alert intake; that iteration was built but not yet validated
+before the pause.
 
 **Learning:** Product architecture should separate discovery recall from
 recommendation precision.
