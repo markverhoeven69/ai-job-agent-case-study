@@ -36,9 +36,10 @@ failed**; that run predates later changes that added more tests.
 
 The distinction matters:
 
-- 874 is the current static test-function count;
+- 874 is the current static test-function count, **not** a count of passing
+  tests: no retained run covers all 874;
 - 741 passed is the latest retained full-regression result;
-- neither number measures AI accuracy.
+- neither number measures AI accuracy or recommendation quality.
 
 ## 2. Deterministic validation
 
@@ -229,6 +230,24 @@ artefacts after delivery failure.
 
 **Learning:** Production conditions reveal requirements that offline
 evaluation misses.
+
+## 5b. A retry policy re-executed the whole pipeline
+
+**Observation:** After an email-delivery failure, the scheduler's retry logic
+re-ran the full evaluation pipeline instead of only the delivery step,
+multiplying paid model calls within days.
+
+**Diagnosis:** Two different safeguards had been conflated. Duplicate-delivery
+protection stops the same digest being *sent* twice; it does not limit how
+often the pipeline is *executed*. The incident was unintended repeated pipeline
+execution, not duplicate delivery.
+
+**Change:** The product was paused on 13 November 2026, access to external
+services was revoked, and a reactivation checklist was documented. Fixing this
+failure mode is the first condition for reactivation.
+
+**Learning:** A retry policy is a product and cost decision; failure paths need
+the same limits as the happy path.
 
 ## 6. Small positive samples created pressure to optimise too early
 

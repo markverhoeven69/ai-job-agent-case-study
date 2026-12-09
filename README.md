@@ -102,8 +102,11 @@ Navy: deterministic · turquoise: language-model-assisted · white: human · das
 
 **Operational learning.** After an email-delivery failure, the scheduler's
 retry logic re-ran the full evaluation pipeline instead of only the delivery
-step, multiplying paid model calls within days. I paused the product, revoked
-access to external services and documented a reactivation checklist.
+step, multiplying paid model calls within days. This was **unintended repeated
+pipeline execution**, not duplicate delivery: duplicate-delivery protection
+stops the same digest being sent twice, but nothing limited how often the
+pipeline itself could be re-executed. I paused the product, revoked access to
+external services and documented a reactivation checklist.
 *A retry policy is a product and cost decision: failure paths need the same
 limits as the happy path.*
 
@@ -118,12 +121,10 @@ unsupported-claim rate, time to a confident decision and editing effort. See
 |---|---|
 | **Built** | Public vacancy discovery; input-quality gates; staged, evidence-grounded evaluation; deterministic validation and ranking; 0–3 weekday recommendations; application drafts; duplicate-safe delivery; human approval before any external action |
 | **Built, not yet validated** | A later discovery iteration using structured job-alert intake |
-| **Verified by automated tests** | Software behaviour: schemas, fail-closed validation, gap preservation, duplicate protection |
-| **Observed in use** | One controlled shortlist: 2 APPLY, 1 MAYBE (n=3). Discovery benchmark recall from 0/5 to 2/5. In five digests in September 2026, I labelled 13 recommendations: 6 APPLY, 5 MAYBE, 1 APPLY-or-MAYBE, 1 SKIP. At least one real application was based on system output |
-| **Not validated** | Stable precision, market-wide recall, time saved, interview or hiring impact, use by anyone else |
-
-The 13 labels are **self-evaluation by the only user**: not independent
-validation, and too few to establish precision.
+| **Automated regression** | Software behaviour only (schemas, fail-closed validation, gap preservation, duplicate-delivery protection). Latest retained full run: 741 passed, 0 failed; it predates later tests, so not every current test function has a recorded passing run. Not evidence of AI accuracy |
+| **Observed in single-user operation** | Weekday runs from early September 2026 until the pause. Discovery benchmark recall from 0/5 to 2/5. At least one real application was based on system output |
+| **Self-evaluation** | One controlled shortlist: 2 APPLY, 1 MAYBE (n=3). In five digests in September 2026, I labelled 13 recommendations: 6 APPLY, 5 MAYBE, 1 APPLY-or-MAYBE, 1 SKIP. Labelled by the only user; not independent validation, and too few to establish precision |
+| **Not validated** | AI product performance: stable precision, market-wide recall, time saved, interview or hiring impact, use by anyone else |
 
 ## 11. Key learnings and next steps
 
