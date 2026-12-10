@@ -1,5 +1,7 @@
 # AI Job Agent
 
+<img src="assets/cover.png" width="100%" alt="Case 02 cover: AI Job Agent, human-in-the-loop decision support. Many vacancies pass through an evaluation funnel to a short list, with the final call left to a human decision. Independent product, built and used.">
+
 ### Human-in-the-loop decision support, built and operated end to end
 
 **Portfolio case:** 02 of 5
